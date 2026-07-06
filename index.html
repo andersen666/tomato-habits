@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="番茄习惯">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect fill=%22%23FF6B5B%22 width=%22100%22 height=%22100%22 rx=%2220%22/><text font-size=%2255%22 x=%2250%25%22 y=%2255%25%22 dominant-baseline=%22central%22 text-anchor=%22middle%22>🍅</text></svg>">
+    <title>番茄习惯</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <style>
+        :root {
+            --primary: #FF6B5B;
+            --primary-light: #FFF0EE;
+            --primary-dark: #E85A4A;
+            --bg: #F7F8FA;
+            --card: #FFFFFF;
+            --text: #333333;
+            --text-secondary: #999999;
+            --border: #F0F0F0;
+            --success: #52C41A;
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+            --radius: 20px;
+            --radius-sm: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            height: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            max-width: 430px;
+            margin: 0 auto;
+            position: relative;
+            padding-bottom: 90px;
+        }
+
+        /* 顶部状态栏 */
+        .header {
+            background: linear-gradient(135deg, #FF8A75 0%, #FF6B5B 100%);
+            padding: 48px 20px 24px;
+            border-radius: 0 0 24px 24px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            top: -60px;
+            right: -60px;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .tomato-icon {
+            width: 28px;
+            height: 28px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .header-date {
+            font-size: 13px;
+            opacity: 0.85;
+            margin-top: 4px;
+            margin-left: 38px;
+        }
+
+        /* 番茄钟卡片 */
+        .timer-card {
+            background: var(--card);
+            margin: -30px 16px 16px;
+            padding: 24px 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            position: relative;
+            z-index: 2;
+        }
+
+        .timer-label {
+            text-align: center;
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        .timer-display {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 20px;
+        }
+
+        .timer-ring-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 8px solid var(--primary-light);
+        }
+
+        .timer-ring-progress {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 8px solid var(--primary);
+            border-top-color: transparent;
+            border-right-color: transparent;
+            transform: rotate(-45deg);
+            transition: transform 0.3s ease;
+        }
+
+        .timer-content {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .timer-time {
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--text);
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+        }
+
+        .timer-mode {
+            font-size: 13px;
+            color: var(--primary);
+            margin-top: 8px;
+            font-weight: 500;
+        }
+
+        .timer-controls {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        .timer-btn {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .timer-btn:active {
+            transform: scale(0.95);
+        }
+
+        .timer-btn.primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 14px rgba(255, 107, 91, 0.4);
+        }
+
+        .timer-btn.secondary {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .timer-presets {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .preset-btn {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: white;
+            font-size: 13px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .preset-btn.active {
+            background: var(--primary-light);
+            color: var(--primary);
+            border-color: var(--primary-light);
+            font-weight: 500;
+        }
+
+        .preset-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* 今日统计 */
+        .stats-row {
+            display: flex;
+            gap: 12px;
+            margin: 0 16px 16px;
+        }
+
+        .stat-card {
+            flex: 1;
+            background: var(--card);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 6px;
+        }
+
+        /* 习惯列表 */
+        .habits-section {
+            background: var(--card);
+            margin: 0 16px 16px;
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .section-more {
+            font-size: 13px;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: var(--primary-light);
+            border-radius: 3px;
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #FF8A75, var(--primary));
+            border-radius: 3px;
+            transition: width 0.4s ease;
+        }
+
+        .habit-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .habit-item {
+            display: flex;
+            align-items: center;
+            padding: 14px;
+            background: var(--bg);
+            border-radius: var(--radius-sm);
+            transition: all 0.2s ease;
+        }
+
+        .habit-item:active {
+            transform: scale(0.98);
+        }
+
+        .habit-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .habit-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .habit-name {
+            font-size: 15px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .habit-streak {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .habit-check {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+            color: transparent;
+            font-size: 14px;
+        }
+
+        .habit-item.completed .habit-check {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+
+        .habit-item.completed .habit-name {
+            color: var(--text-secondary);
+            text-decoration: line-through;
+        }
+
+        /* 打卡日历 */
+        .calendar-section {
+            background: var(--card);
+            margin: 0 16px 16px;
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            text-align: center;
+        }
+
+        .calendar-weekday {
+            font-size: 12px;
+            color: var(--text-secondary);
+            padding: 8px 0;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-size: 13px;
+            color: var(--text);
+            position: relative;
+        }
+
+        .calendar-day.today {
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .calendar-day.checked {
+            background: var(--primary);
+            color: white;
+        }
+
+        .calendar-day.checked::after {
+            content: '';
+            position: absolute;
+            bottom: 2px;
+            width: 3px;
+            height: 3px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        /* 底部 Tab */
+        .tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 430px;
+            background: white;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 24px;
+            z-index: 100;
+        }
+
+        .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-secondary);
+            font-size: 11px;
+            cursor: pointer;
+            transition: color 0.2s ease;
+            flex: 1;
+        }
+
+        .tab-item.active {
+            color: var(--primary);
+        }
+
+        .tab-icon {
+            font-size: 22px;
+            line-height: 1;
+        }
+
+        /* 提示 */
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            background: rgba(0, 0, 0, 0.75);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 24px;
+            font-size: 14px;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            z-index: 200;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        /* 隐藏视图 */
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        /* 统计页 */
+        .chart-card {
+            background: var(--card);
+            margin: 16px;
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .chart-placeholder {
+            height: 160px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            padding: 10px 0 0;
+            gap: 10px;
+        }
+
+        .chart-bar {
+            flex: 1;
+            background: var(--primary-light);
+            border-radius: 8px 8px 0 0;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .chart-bar.active {
+            background: var(--primary);
+        }
+
+        .chart-bar-label {
+            position: absolute;
+            bottom: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 11px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        /* 习惯管理：删除按钮 */
+        .habit-delete {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: none;
+            background: #FFE8E5;
+            color: var(--primary);
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+        .habit-delete:active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* 图标选择器 */
+        .icon-option {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            background: var(--bg);
+        }
+        .icon-option.selected {
+            background: var(--primary-light);
+            box-shadow: 0 0 0 2px var(--primary);
+        }
+
+        /* 弹窗动画 */
+        #habit-modal.show {
+            display: flex;
+        }
+    </style>
+</head>
+<body>
+    <div id="view-today" class="view active">
+        <header class="header">
+            <div class="header-title">
+                <div class="tomato-icon">🍅</div>
+                <span>番茄习惯</span>
+            </div>
+            <div class="header-date" id="header-date">7月6日 星期一</div>
+        </header>
+
+        <div class="timer-card">
+            <div class="timer-label">专注倒计时</div>
+            <div class="timer-display">
+                <div class="timer-ring-bg"></div>
+                <div class="timer-ring-progress" id="timer-ring"></div>
+                <div class="timer-content">
+                    <div class="timer-time" id="timer-time">25:00</div>
+                    <div class="timer-mode" id="timer-mode">专注中</div>
+                </div>
+            </div>
+            <div class="timer-controls">
+                <button class="timer-btn secondary" id="btn-reset" title="重置">↺</button>
+                <button class="timer-btn primary" id="btn-toggle" title="开始">▶</button>
+            </div>
+            <div class="timer-presets">
+                <button class="preset-btn active" data-minutes="25">专注 25</button>
+                <button class="preset-btn" data-minutes="5">休息 5</button>
+                <button class="preset-btn" data-minutes="15">长休 15</button>
+            </div>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-value" id="stat-tomatoes">0</div>
+                <div class="stat-label">今日番茄</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-focus">0</div>
+                <div class="stat-label">专注分钟</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-rate">0%</div>
+                <div class="stat-label">打卡率</div>
+            </div>
+        </div>
+
+        <div class="habits-section">
+            <div class="section-header">
+                <div class="section-title">今日习惯</div>
+                <div class="section-more">管理</div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+            </div>
+            <div class="habit-list" id="habit-list">
+                <!-- 习惯项由 JS 生成 -->
+            </div>
+        </div>
+
+        <div class="calendar-section">
+            <div class="section-header">
+                <div class="section-title">本周打卡</div>
+                <div class="section-more">7月</div>
+            </div>
+            <div class="calendar-grid" id="calendar-grid">
+                <!-- 日历由 JS 生成 -->
+            </div>
+        </div>
+    </div>
+
+    <div id="view-stats" class="view">
+        <header class="header">
+            <div class="header-title">
+                <div class="tomato-icon">📊</div>
+                <span>习惯统计</span>
+            </div>
+            <div class="header-date">近7天专注时长</div>
+        </header>
+        <div class="chart-card">
+            <div class="chart-placeholder" id="chart-bars"></div>
+        </div>
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-value">12</div>
+                <div class="stat-label">累计番茄</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">5</div>
+                <div class="stat-label">连续天数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">86%</div>
+                <div class="stat-label">完成率</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-me" class="view">
+        <header class="header">
+            <div class="header-title">
+                <div class="tomato-icon">👤</div>
+                <span>我的</span>
+            </div>
+            <div class="header-date">坚持让改变发生</div>
+        </header>
+
+        <div class="stats-row" style="margin-top: 16px;">
+            <div class="stat-card">
+                <div class="stat-value" id="me-total-tomatoes">0</div>
+                <div class="stat-label">累计番茄</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="me-streak">0</div>
+                <div class="stat-label">连续天数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="me-rate">-</div>
+                <div class="stat-label">完成率</div>
+            </div>
+        </div>
+
+        <div class="habits-section">
+            <div class="section-header">
+                <div class="section-title">管理习惯</div>
+                <div class="section-more" id="btn-add-habit">+ 添加</div>
+            </div>
+            <div class="habit-list" id="me-habit-list"></div>
+        </div>
+
+        <div class="habits-section">
+            <div class="section-header">
+                <span class="section-title">数据管理</span>
+            </div>
+            <div style="display: flex; gap: 12px;">
+                <button id="btn-reset-data" style="flex:1;padding:12px;border:1px solid var(--border);border-radius:12px;background:white;color:var(--text-secondary);font-size:14px;cursor:pointer;">重置数据</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加/编辑习惯弹窗 -->
+    <div id="habit-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:300;align-items:flex-end;justify-content:center;">
+        <div style="background:white;width:100%;max-width:430px;border-radius:20px 20px 0 0;padding:24px 20px 32px;">
+            <div class="section-header">
+                <span class="section-title" id="modal-title">添加习惯</span>
+                <span class="section-more" onclick="closeHabitModal()" style="font-size:20px;">✕</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:16px;margin-top:12px;">
+                <div>
+                    <label style="font-size:13px;color:var(--text-secondary);display:block;margin-bottom:6px;">图标</label>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;" id="icon-picker">
+                        📖 🌙 💧 🏃 ✍️ 🎵 🧘 💪 📚 🎯 🌿 🧹 💤 🥗 🚶 ☕
+                    </div>
+                </div>
+                <div>
+                    <label style="font-size:13px;color:var(--text-secondary);display:block;margin-bottom:6px;">习惯名称</label>
+                    <input id="habit-name-input" placeholder="例如：每天读书" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:12px;font-size:15px;outline:none;">
+                </div>
+                <button id="btn-save-habit" style="width:100%;padding:14px;background:var(--primary);color:white;border:none;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <nav class="tab-bar">
+        <div class="tab-item active" data-view="view-today">
+            <div class="tab-icon">🍅</div>
+            <span>今日</span>
+        </div>
+        <div class="tab-item" data-view="view-stats">
+            <div class="tab-icon">📊</div>
+            <span>统计</span>
+        </div>
+        <div class="tab-item" data-view="view-me">
+            <div class="tab-icon">👤</div>
+            <span>我的</span>
+        </div>
+    </nav>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ===================== localStorage 持久化 =====================
+        const STORAGE_KEY = 'tomato_habits_data';
+
+        function defaultData() {
+            return {
+                habits: [
+                    { id: 1, name: '阅读 30 分钟', icon: '📖', streak: 0, completed: false, color: '#FFF0EE' },
+                    { id: 2, name: '早睡 23:00', icon: '🌙', streak: 0, completed: false, color: '#F0F7FF' },
+                    { id: 3, name: '喝水 2000ml', icon: '💧', streak: 0, completed: false, color: '#EEF9FF' },
+                    { id: 4, name: '运动 20 分钟', icon: '🏃', streak: 0, completed: false, color: '#FFF8E6' },
+                ],
+                dailyStats: {},    // { '2026-07-06': { tomatoes: 3, focusMin: 75 } }
+                checkedDays: {},   // { '2026-07-06': [1,2,3] }
+                lastDate: ''       // 上次打开日期
+            };
+        }
+
+        let data = defaultData();
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        function loadData() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                try {
+                    const parsed = JSON.parse(raw);
+                    // 合并，确保新字段存在
+                    data = { ...defaultData(), ...parsed };
+                } catch (e) {
+                    data = defaultData();
+                }
+            } else {
+                data = defaultData();
+            }
+        }
+
+        // 获取今天的日期 key
+        function todayKey() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        // 每天打开时重置完成状态
+        function checkNewDay() {
+            const today = todayKey();
+            if (data.lastDate !== today) {
+                // 昨日打卡了哪些习惯（用于更新 streak）
+                if (data.lastDate) {
+                    const yesterdayChecked = data.checkedDays[data.lastDate] || [];
+                    const yesterdayHabitIds = new Set(yesterdayChecked);
+                    data.habits.forEach(h => {
+                        if (h.completed && yesterdayHabitIds.has(h.id)) {
+                            h.streak = (h.streak || 0) + 1;
+                        } else if (!h.completed || !yesterdayHabitIds.has(h.id)) {
+                            h.streak = 0;
+                        }
+                    });
+                }
+                // 重置完成状态
+                data.habits.forEach(h => h.completed = false);
+                data.lastDate = today;
+                saveData();
+            }
+        }
+
+        // ===================== 习惯数据引用 =====================
+        const habits = data.habits;
+
+        // ===================== 番茄钟状态 =====================
+        let timerState = {
+            minutes: 25,
+            seconds: 0,
+            totalSeconds: 25 * 60,
+            isRunning: false,
+            intervalId: null,
+            mode: 'focus'
+        };
+
+        const timerTimeEl = document.getElementById('timer-time');
+        const timerModeEl = document.getElementById('timer-mode');
+        const timerRingEl = document.getElementById('timer-ring');
+        const btnToggle = document.getElementById('btn-toggle');
+        const btnReset = document.getElementById('btn-reset');
+        const presetBtns = document.querySelectorAll('.preset-btn');
+
+        // 获取今日统计
+        function getTodayStats() {
+            const today = todayKey();
+            return data.dailyStats[today] || { tomatoes: 0, focusMin: 0, checkedHabits: [] };
+        }
+
+        function updateTodayStats() {
+            const today = todayKey();
+            const tomatoesHabits = data.habits.filter(h => h.completed).map(h => h.id);
+            data.dailyStats[today] = getTodayStats();
+            saveData();
+        }
+
+        // 渲染习惯列表
+        function renderHabits() {
+            // 恢复今日打卡状态
+            const today = todayKey();
+            const todayChecked = data.checkedDays[today] || [];
+            data.habits.forEach(h => {
+                h.completed = todayChecked.includes(h.id);
+            });
+
+            const list = document.getElementById('habit-list');
+            const completedCount = habits.filter(h => h.completed).length;
+            const progress = (completedCount / habits.length) * 100;
+            document.getElementById('progress-fill').style.width = progress + '%';
+            document.getElementById('stat-rate').textContent = Math.round(progress) + '%';
+
+            list.innerHTML = habits.map(habit => `
+                <div class="habit-item ${habit.completed ? 'completed' : ''}" data-id="${habit.id}">
+                    <div class="habit-icon" style="background: ${habit.color}">${habit.icon}</div>
+                    <div class="habit-info">
+                        <div class="habit-name">${habit.name}</div>
+                        <div class="habit-streak">连续 ${habit.streak || 0} 天</div>
+                    </div>
+                    <div class="habit-check">✓</div>
+                </div>
+            `).join('');
+
+            list.querySelectorAll('.habit-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const id = parseInt(item.dataset.id);
+                    const habit = habits.find(h => h.id === id);
+                    habit.completed = !habit.completed;
+
+                    const today = todayKey();
+                    const checked = data.checkedDays[today] || [];
+                    if (habit.completed) {
+                        if (!checked.includes(id)) checked.push(id);
+                    } else {
+                        const idx = checked.indexOf(id);
+                        if (idx > -1) checked.splice(idx, 1);
+                    }
+                    data.checkedDays[today] = checked;
+                    saveData();
+                    renderHabits();
+                    updateStatsDisplay();
+                    showToast(habit.completed ? '打卡成功 ✓' : '已取消打卡');
+                });
+            });
+        }
+
+        // 渲染日历
+        function renderCalendar() {
+            const grid = document.getElementById('calendar-grid');
+            const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+            let html = weekdays.map(d => `<div class="calendar-weekday">${d}</div>`).join('');
+
+            const now = new Date();
+            const today = now.getDate();
+            const currentMonth = now.getMonth();
+            const currentYear = now.getFullYear();
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+            const firstDayWeek = new Date(currentYear, currentMonth, 1).getDay();
+
+            for (let i = 0; i < firstDayWeek; i++) {
+                html += '<div class="calendar-day"></div>';
+            }
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dateKey = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const dayChecked = data.checkedDays[dateKey] || [];
+                const hasChecked = dayChecked.length > 0;
+
+                const classes = ['calendar-day'];
+                if (d === today && currentMonth === now.getMonth()) classes.push('today');
+                if (hasChecked) classes.push('checked');
+                html += `<div class="${classes.join(' ')}">${d}</div>`;
+            }
+
+            grid.innerHTML = html;
+        }
+
+        // 更新顶部统计数据
+        function updateStatsDisplay() {
+            const today = todayKey();
+            const stats = data.dailyStats[today] || { tomatoes: 0, focusMin: 0 };
+            document.getElementById('stat-tomatoes').textContent = stats.tomatoes;
+            document.getElementById('stat-focus').textContent = stats.focusMin;
+        }
+
+        // 更新时间显示
+        function updateTimerDisplay() {
+            const m = String(timerState.minutes).padStart(2, '0');
+            const s = String(timerState.seconds).padStart(2, '0');
+            timerTimeEl.textContent = `${m}:${s}`;
+
+            const elapsed = timerState.totalSeconds - (timerState.minutes * 60 + timerState.seconds);
+            const progress = timerState.totalSeconds > 0 ? elapsed / timerState.totalSeconds : 0;
+            const degree = progress * 360;
+            timerRingEl.style.transform = `rotate(${degree - 45}deg)`;
+        }
+
+        // 开始/暂停计时
+        function toggleTimer() {
+            if (timerState.isRunning) {
+                clearInterval(timerState.intervalId);
+                timerState.isRunning = false;
+                btnToggle.textContent = '▶';
+                timerModeEl.textContent = '已暂停';
+            } else {
+                timerState.isRunning = true;
+                btnToggle.textContent = '⏸';
+                timerModeEl.textContent = timerState.mode === 'focus' ? '专注中' : '休息中';
+                timerState.intervalId = setInterval(() => {
+                    if (timerState.seconds === 0) {
+                        if (timerState.minutes === 0) {
+                            completeTimer();
+                            return;
+                        }
+                        timerState.minutes--;
+                        timerState.seconds = 59;
+                    } else {
+                        timerState.seconds--;
+                    }
+                    updateTimerDisplay();
+                }, 1000);
+            }
+        }
+
+        // 完成计时
+        function completeTimer() {
+            clearInterval(timerState.intervalId);
+            timerState.isRunning = false;
+            btnToggle.textContent = '▶';
+            timerModeEl.textContent = '完成了！';
+            showToast(timerState.mode === 'focus' ? '专注完成，休息一下吧 🎉' : '休息结束，继续加油 💪');
+
+            if (timerState.mode === 'focus') {
+                const today = todayKey();
+                const stats = data.dailyStats[today] || { tomatoes: 0, focusMin: 0 };
+                stats.tomatoes = (stats.tomatoes || 0) + 1;
+                stats.focusMin = (stats.focusMin || 0) + timerState.totalSeconds / 60;
+                data.dailyStats[today] = stats;
+                saveData();
+                updateStatsDisplay();
+            }
+        }
+
+        // 重置计时
+        function resetTimer() {
+            clearInterval(timerState.intervalId);
+            timerState.isRunning = false;
+            btnToggle.textContent = '▶';
+            timerModeEl.textContent = timerState.mode === 'focus' ? '专注中' : '休息中';
+            timerState.seconds = 0;
+            timerState.minutes = parseInt(document.querySelector('.preset-btn.active').dataset.minutes);
+            timerState.totalSeconds = timerState.minutes * 60;
+            updateTimerDisplay();
+        }
+
+        // 预设时间切换
+        presetBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                presetBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const minutes = parseInt(btn.dataset.minutes);
+                timerState.minutes = minutes;
+                timerState.totalSeconds = minutes * 60;
+                timerState.seconds = 0;
+                timerState.mode = minutes === 25 ? 'focus' : 'break';
+                timerModeEl.textContent = timerState.mode === 'focus' ? '专注中' : '休息中';
+                clearInterval(timerState.intervalId);
+                timerState.isRunning = false;
+                btnToggle.textContent = '▶';
+                updateTimerDisplay();
+            });
+        });
+
+        btnToggle.addEventListener('click', toggleTimer);
+        btnReset.addEventListener('click', resetTimer);
+
+        // Tab 切换
+        document.querySelectorAll('.tab-item').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+                document.getElementById(tab.dataset.view).classList.add('active');
+                if (tab.dataset.view === 'view-stats') renderStatsView();
+                if (tab.dataset.view === 'view-me') renderMeView();
+            });
+        });
+
+        // Toast 提示
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        // 统计页：读取真实数据
+        function renderStatsView() {
+            const labels = [];
+            const dataValues = [];
+            const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                const stats = data.dailyStats[dateKey];
+                labels.push(weekdays[d.getDay()]);
+                dataValues.push(stats ? stats.focusMin : 0);
+            }
+
+            const max = Math.max(...dataValues, 1);
+            const todayIdx = 6; // 最后一个（今天）
+            const chart = document.getElementById('chart-bars');
+            chart.innerHTML = dataValues.map((v, i) => `
+                <div class="chart-bar ${i === todayIdx ? 'active' : ''}" style="height: ${(v / max) * 100}%">
+                    <div class="chart-bar-label">${labels[i]}</div>
+                </div>
+            `).join('');
+
+            // 更新统计卡片
+            let totalTomatoes = 0;
+            let totalDays = 0;
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                const stats = data.dailyStats[dateKey];
+                if (stats && stats.tomatoes > 0) totalDays++;
+                totalTomatoes += (stats ? stats.tomatoes : 0);
+            }
+
+            // 连续天数
+            let streak = 0;
+            for (let i = 0; i <= 30; i++) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                const stats = data.dailyStats[dateKey];
+                if (stats && stats.tomatoes > 0) {
+                    streak++;
+                } else if (i > 0) {
+                    break;
+                }
+            }
+
+            // 完成率：近7天打卡天数 / 7
+            let checkedDaysCount = 0;
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                const checked = data.checkedDays[dateKey];
+                if (checked && checked.length >= data.habits.length / 2) checkedDaysCount++;
+            }
+
+            document.querySelector('#view-stats .stat-card:nth-child(1) .stat-value').textContent = totalTomatoes;
+            document.querySelector('#view-stats .stat-card:nth-child(2) .stat-value').textContent = streak;
+            document.querySelector('#view-stats .stat-card:nth-child(3) .stat-value').textContent = Math.round((checkedDaysCount / 7) * 100) + '%';
+        }
+
+        // ===================== 习惯管理 =====================
+        // "管理"按钮跳转到"我的"
+        document.querySelector('.section-more').addEventListener('click', () => {
+            document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+            document.querySelector('.tab-item[data-view="view-me"]').classList.add('active');
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById('view-me').classList.add('active');
+            renderMeView();
+        });
+
+        // 渲染"我的"页面
+        function renderMeView() {
+            const list = document.getElementById('me-habit-list');
+            list.innerHTML = data.habits.map(habit => `
+                <div class="habit-item" data-id="${habit.id}">
+                    <div class="habit-icon" style="background: ${habit.color}">${habit.icon}</div>
+                    <div class="habit-info">
+                        <div class="habit-name">${habit.name}</div>
+                        <div class="habit-streak">连续 ${habit.streak || 0} 天</div>
+                    </div>
+                    <button class="habit-delete" data-id="${habit.id}" title="删除">✕</button>
+                </div>
+            `).join('');
+
+            list.querySelectorAll('.habit-delete').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const id = parseInt(btn.dataset.id);
+                    data.habits = data.habits.filter(h => h.id !== id);
+                    saveData();
+                    renderMeView();
+                    renderHabits();
+                    renderCalendar();
+                    showToast('习惯已删除');
+                });
+            });
+
+            // 统计
+            const allStats = Object.values(data.dailyStats);
+            const totalTomatoes = allStats.reduce((sum, s) => sum + (s.tomatoes || 0), 0);
+            document.getElementById('me-total-tomatoes').textContent = totalTomatoes;
+
+            let streak = 0;
+            for (let i = 0; i <= 365; i++) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                const stats = data.dailyStats[dateKey];
+                if (stats && stats.tomatoes > 0) streak++;
+                else if (i > 0) break;
+            }
+            document.getElementById('me-streak').textContent = streak;
+
+            if (allStats.length > 0) {
+                const daysWithCheckin = Object.values(data.checkedDays).filter(days => days.length >= data.habits.length / 2).length;
+                const totalDays = Math.max(1, Object.keys(data.dailyStats).length);
+                document.getElementById('me-rate').textContent = Math.round((daysWithCheckin / Math.max(1, totalDays)) * 100) + '%';
+            }
+        }
+
+        // 添加习惯弹窗
+        let selectedIcon = '📖';
+        const habitModal = document.getElementById('habit-modal');
+        const iconPicker = document.getElementById('icon-picker');
+        const habitNameInput = document.getElementById('habit-name-input');
+
+        function openHabitModal() {
+            selectedIcon = '📖';
+            habitNameInput.value = '';
+            habitModal.classList.add('show');
+            updateIconPicker();
+        }
+
+        function closeHabitModal() {
+            habitModal.classList.remove('show');
+        }
+
+        function updateIconPicker() {
+            iconPicker.querySelectorAll('.icon-option').forEach(el => {
+                el.classList.toggle('selected', el.textContent.trim() === selectedIcon);
+            });
+        }
+
+        iconPicker.addEventListener('click', (e) => {
+            if (e.target.classList.contains('icon-option')) {
+                selectedIcon = e.target.textContent.trim();
+                updateIconPicker();
+            }
+        });
+
+        // 初始化图标选择器
+        iconPicker.innerHTML = ['📖', '🌙', '💧', '🏃', '✍️', '🎵', '🧘', '💪', '📚', '🎯', '🌿', '🧹', '💤', '🥗', '🚶', '☕']
+            .map(icon => `<span class="icon-option">${icon}</span>`).join('');
+
+        document.getElementById('btn-add-habit').addEventListener('click', openHabitModal);
+
+        document.getElementById('btn-save-habit').addEventListener('click', () => {
+            const name = habitNameInput.value.trim();
+            if (!name) {
+                showToast('请输入习惯名称');
+                return;
+            }
+            const colors = ['#FFF0EE', '#F0F7FF', '#EEF9FF', '#FFF8E6', '#F5F0FF', '#FFF0F5', '#F0FFF5'];
+            const newHabit = {
+                id: Date.now(),
+                name: name,
+                icon: selectedIcon,
+                streak: 0,
+                completed: false,
+                color: colors[data.habits.length % colors.length]
+            };
+            data.habits.push(newHabit);
+            saveData();
+            closeHabitModal();
+            renderHabits();
+            renderCalendar();
+            renderMeView();
+            showToast('习惯添加成功');
+        });
+
+        // 重置数据
+        document.getElementById('btn-reset-data').addEventListener('click', () => {
+            if (confirm('确定要清空所有数据吗？此操作不可撤销。')) {
+                data = defaultData();
+                saveData();
+                renderHabits();
+                renderCalendar();
+                updateStatsDisplay();
+                renderMeView();
+                showToast('数据已重置');
+            }
+        });
+
+        // 点击遮罩关闭弹窗
+        habitModal.addEventListener('click', (e) => {
+            if (e.target === habitModal) closeHabitModal();
+        });
+
+        // ===================== 初始化 =====================
+        function init() {
+            loadData();
+            checkNewDay();
+
+            const now = new Date();
+            const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+            document.getElementById('header-date').textContent =
+                `${now.getMonth() + 1}月${now.getDate()}日 星期${weekdays[now.getDay()]}`;
+
+            renderHabits();
+            renderCalendar();
+            updateStatsDisplay();
+            updateTimerDisplay();
+        }
+
+        init();
+
+        // 页面隐藏时保存（手机上切换 App 时触发）
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                saveData();
+            } else {
+                // 页面重新可见时，检查是否跨天
+                loadData();
+                checkNewDay();
+                renderHabits();
+                renderCalendar();
+                updateStatsDisplay();
+            }
+        });
+    </script>
+</body>
+</html>
